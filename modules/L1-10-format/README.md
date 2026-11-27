@@ -1,6 +1,6 @@
 # L1-10 常见音视频格式识别与转换
 
-素材依据：[case_interview/001 面试题10 常见的音视频格式有哪些](file:///d:/workspace/private/audio_video_streaming-main/case_interview/001-README.md)
+素材依据：`case_interview/001`（面试题 10：常见的音视频格式有哪些）。
 
 ## 目标
 

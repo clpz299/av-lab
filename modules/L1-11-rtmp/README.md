@@ -1,6 +1,6 @@
 # L1-11 直播/点播概念与推拉流初体验
 
-素材依据：[article/010 直播概念和流程框架](file:///d:/workspace/private/audio_video_streaming-main/article/010-直播概念和流程框架.md)
+素材依据：`article/010`（直播概念和流程框架）。
 
 ## 目标
 
@@ -31,7 +31,7 @@
 
 - 便携工具链（ffmpeg/ffprobe，需含 `rtmp` 协议），见仓库根 README；
 - 无 C 工具，本地 RTMP 服务由 `scripts/rtmp_server.ps1`（ffmpeg listen 模式）提供，无需安装 Nginx/SRS；
-- 生产部署参考同目录 [nginx-rtmp.conf](file:///d:/workspace/private/audio_video_streaming-main/av-lab/modules/L1-11-rtmp/nginx-rtmp.conf)。
+- 生产部署参考同目录 `nginx-rtmp.conf`（Nginx + nginx-rtmp-module）。
 
 ## 构建与运行
 

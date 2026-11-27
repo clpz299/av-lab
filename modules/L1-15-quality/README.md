@@ -98,7 +98,7 @@ cmake --build build --target quality_tools
 | 像素格式不统一 | `quality_tools` 按 420P 解析 444P → 单帧字节数翻倍 → 告警「帧数不一致」✔ |
 | 反向印证 | ffmpeg `psnr` 遇 420P/444P 混用会**静默插转换、不报错**（更隐蔽）✔ |
 | ctest 用例 | `L1-15.quality_practice` **Passed**（3.02 sec） |
-| 全量 ctest | **18 / 18 全绿**（L1-01 ~ L1-15） |
+| 全量 ctest | **19 / 19 全绿**（L1-01 ~ L1-15） |
 
 `curve.txt` 实测（节选）：
 

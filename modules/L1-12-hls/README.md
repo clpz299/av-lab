@@ -1,6 +1,6 @@
 # L1-12 HLS 切片与 m3u8 播放实验
 
-素材依据：[article/008 流媒体协议介绍（HLS 段）](file:///d:/workspace/private/audio_video_streaming-main/article/008-流媒体协议介绍.md)、[case_interview/002 第60题](file:///d:/workspace/private/audio_video_streaming-main/case_interview/002-README.md)
+素材依据：`article/008`（流媒体协议介绍，HLS 段）、`case_interview/002`（第 60 题）。
 
 ## 目标
 

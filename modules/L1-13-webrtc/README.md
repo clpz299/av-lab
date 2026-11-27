@@ -1,6 +1,6 @@
 # L1-13 WebRTC 快速上手：浏览器 1v1 通话 Demo
 
-素材依据：[article/019 WebRTC能给我带来什么？](file:///d:/workspace/private/audio_video_streaming-main/article/019-WebRTC能给我带来什么？.md)、[practice_project/README（RTCStartupDemo）](file:///d:/workspace/private/audio_video_streaming-main/practice_project/README.md)
+素材依据：`article/019`（WebRTC 能给我带来什么？）、`practice_project/README`（RTCStartupDemo）。
 
 ## 目标
 

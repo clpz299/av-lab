@@ -1,6 +1,6 @@
 # L1-09 MP4 文件生成与封装入门
 
-素材依据：[article/026 如何生成mp4文件](file:///d:/workspace/private/audio_video_streaming-main/article/026-如何生成mp4文件.md)
+素材依据：`article/026`（如何生成 mp4 文件）。
 
 ## 目标
 
