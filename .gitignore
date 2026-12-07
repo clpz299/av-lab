@@ -7,13 +7,9 @@
 *.a
 *.lib
 
-# 自动生成的测试素材
-/assets/**/*.mp4
-/assets/**/*.gif
-/assets/**/*.yuv
-/assets/**/*.pcm
-/assets/**/*.264
-/assets/**/*.aac
+# 自动生成的测试素材（由 tools/make_assets.ps1 生成，不入库；仅保留 README）
+/assets/*
+!/assets/README.md
 
 # 便携工具链（仓库同级目录，不入库）
 /.avtoolchain/

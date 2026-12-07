@@ -28,6 +28,20 @@ av-lab/
 └── docs/               # 设计文档与踩坑复盘
 ```
 
+## 基础项目库结构（三层）
+
+本工程即工作区「双库」中的**基础项目库**（另一半是学习素材库，见工作区 `素材库/`），按三层组织：
+
+| 层 | 承载 | 判据 |
+|---|---|---|
+| **示例项目** | `modules/L1-13-webrtc`、`modules/L1-14-miniprogram` 及后续 L2/L3 模块 | 可独立运行、演示某一技术点的完整 demo（README + 一键运行入口） |
+| **脚手架模板** | `tools/bootstrap.ps1`、`tools/build.ps1`、`modules/L1-01-env/srcbuild/` | 可复用的起步模板（模板目录 + 参数化脚本） |
+| **工具集** | `yuv_tools`、`pcm_tools`、`h264_nalu`、`quality_tools` | 命令行小工具，单入口，`工具名 <入参>` 可用 |
+
+- 项目库的代码实体即本工程 `modules/`，不另建平行目录，避免代码双份维护；
+- 模块编号 = 素材编号 = git tag，三者严格一致；
+- 本 README 只暴露工程结构与用法，不含文章编排映射。
+
 ## 快速开始（Windows）
 
 ```powershell

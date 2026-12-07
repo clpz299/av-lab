@@ -1,0 +1,108 @@
+# docker-compose.yml —— SRS 集群骨架：1 个源站(origin) + 2 个边缘(edge)
+#
+# 用法（在 config/ 目录下执行）：
+#   docker compose up -d        # 启动 origin + edge1 + edge2
+#   docker compose ps           # 查看容器状态
+#   docker compose logs -f      # 跟踪日志
+#   docker compose down         # 停止并删除容器
+#
+# 端口映射说明（宿主机 -> 容器）：
+#   origin : 1935->1935(RTMP 推流) / 1985->1985(HTTP API) / 8080->8080(HLS·HTTP-FLV) / 8000->8000/udp(WebRTC)
+#   edge1  : 1936->1935(RTMP) / 8181->8080(HLS·HTTP-FLV)
+#   edge2  : 1937->1935(RTMP) / 8282->8080(HLS·HTTP-FLV)
+#   约定：推流只推 origin；播放从 edge 拉，edge 自动回源到 origin 取流转发。
+#
+# 镜像：本文件用 ossrs/srs:5；若本地可得 :6 亦可，配置语法兼容。
+# 注：本文件为骨架，未在本机验证（本机无 Docker）。
+
+services:
+  origin:
+    image: ossrs/srs:5
+    container_name: srs-origin
+    command: ["./objs/srs", "-c", "conf/srs.conf"]
+    volumes:
+      - ./srs.conf:/usr/local/srs/conf/srs.conf:ro
+    ports:
+      - "1935:1935"       # RTMP 推流
+      - "1985:1985"       # HTTP API
+      - "8080:8080"       # HLS / HTTP-FLV
+      - "8000:8000/udp"   # WebRTC（rtc_server）
+    networks:
+      - srs-net
+    restart: unless-stopped
+
+  edge1:
+    image: ossrs/srs:5
+    container_name: srs-edge1
+    depends_on:
+      - origin
+    command: ["./objs/srs", "-c", "conf/srs.conf"]
+    configs:
+      - source: edge_conf
+        target: /usr/local/srs/conf/srs.conf
+    ports:
+      - "1936:1935"       # 从 edge1 拉 RTMP
+      - "8181:8080"       # 从 edge1 拉 HLS / HTTP-FLV
+    networks:
+      - srs-net
+    restart: unless-stopped
+
+  edge2:
+    image: ossrs/srs:5
+    container_name: srs-edge2
+    depends_on:
+      - origin
+    command: ["./objs/srs", "-c", "conf/srs.conf"]
+    configs:
+      - source: edge_conf
+        target: /usr/local/srs/conf/srs.conf
+    ports:
+      - "1937:1935"       # 从 edge2 拉 RTMP
+      - "8282:8080"       # 从 edge2 拉 HLS / HTTP-FLV
+    networks:
+      - srs-net
+    restart: unless-stopped
+
+# edge 专用配置：以「远程」模式回源到 origin，不回源发布、不挂鉴权钩子。
+# （edge 与 origin 配置不同，故用 inline config 单独提供，避免 edge 误开 http_hooks）
+configs:
+  edge_conf:
+    content: |
+      listen              1935;
+      max_connections     1000;
+      daemon              off;
+      srs_log_tank        console;
+
+      http_api {
+          enabled         on;
+          listen          1985;
+      }
+
+      http_server {
+          enabled         on;
+          listen          8080;
+          dir             ./objs/nginx/html;
+      }
+
+      vhost __defaultVhost__ {
+          # 远程模式：本地无此流时向 origin 回源拉流（可配多个 origin 做故障切换）
+          cluster {
+              mode        remote;
+              origin      origin:1935;
+          }
+          # edge 只做转封装分发，输出 HTTP-FLV / HLS
+          http_remux {
+              enabled     on;
+              mount       [vhost]/[app]/[stream].flv;
+          }
+          hls {
+              enabled     on;
+              hls_path    ./objs/nginx/html;
+              hls_fragment 2;
+              hls_window   10;
+          }
+      }
+
+networks:
+  srs-net:
+    driver: bridge

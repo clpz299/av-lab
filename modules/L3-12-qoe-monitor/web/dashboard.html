@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QoE Dashboard</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --fg:#e6edf6; --muted:#8b9bb4; --good:#2ecc71; --fair:#f1c40f; --poor:#e67e22; --bad:#e74c3c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Segoe UI",Arial,sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid #26304a; display:flex; align-items:center; gap:16px; }
+  h1 { font-size:20px; margin:0; }
+  #status { color:var(--muted); font-size:13px; }
+  main { padding:24px; max-width:1100px; margin:0 auto; }
+  .cards { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:22px; }
+  .card { background:var(--card); border:1px solid #26304a; border-radius:10px; padding:14px 18px; min-width:150px; flex:1; }
+  .card .k { color:var(--muted); font-size:12px; letter-spacing:.5px; text-transform:uppercase; }
+  .card .v { font-size:24px; font-weight:600; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; }
+  th,td { text-align:left; padding:10px 12px; font-size:13px; border-bottom:1px solid #26304a; }
+  th { color:var(--muted); font-weight:500; text-transform:uppercase; font-size:11px; letter-spacing:.5px; }
+  tr:last-child td { border-bottom:none; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .good{background:var(--good)} .fair{background:var(--fair)} .poor{background:var(--poor)} .bad{background:var(--bad)}
+  footer { padding:18px 24px; color:var(--muted); font-size:12px; text-align:center; }
+  button { background:#2b3a58; color:var(--fg); border:1px solid #3a4d73; border-radius:6px; padding:6px 14px; cursor:pointer; font-size:13px; }
+  button:hover { background:#35486e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QoE Dashboard</h1>
+  <button id="refresh">立即刷新</button>
+  <span id="status">加载中…</span>
+</header>
+<main>
+  <section id="summary" class="cards"></section>
+  <section>
+    <table>
+      <thead>
+        <tr>
+          <th>Session</th><th>Samples</th><th>AvgBitrate (kbps)</th><th>LossRate (%)</th>
+          <th>StallCount</th><th>StallRatio (%)</th><th>Jitter (ms)</th><th>FirstFrame (ms)</th>
+          <th>MOS</th><th>Quality</th>
+        </tr>
+      </thead>
+      <tbody id="sessions"></tbody>
+    </table>
+  </section>
+</main>
+<footer>数据来源：GET /metrics（每 2 秒自动刷新，纯原生 JS，无任何外部依赖）</footer>
+<script>
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function card(label, value) {
+    var c = el('div', 'card');
+    c.appendChild(el('div', 'k', label));
+    c.appendChild(el('div', 'v', value));
+    return c;
+  }
+  function renderSummary(agg) {
+    var box = document.getElementById('summary');
+    box.textContent = '';
+    box.appendChild(card('Sessions', agg.sessionCount));
+    box.appendChild(card('AvgBitrate (kbps)', agg.avgBitrateKbps));
+    box.appendChild(card('LossRate (%)', agg.lossRate));
+    box.appendChild(card('StallCount', agg.stallCount));
+    box.appendChild(card('AvgJitter (ms)', agg.avgJitterMs));
+    box.appendChild(card('MOS', agg.mos));
+  }
+  function renderSessions(sessions) {
+    var tbody = document.getElementById('sessions');
+    tbody.textContent = '';
+    var ids = Object.keys(sessions);
+    if (ids.length === 0) {
+      var tr0 = el('tr');
+      var td0 = el('td', null, '暂无上报数据');
+      td0.colSpan = 10;
+      tr0.appendChild(td0);
+      tbody.appendChild(tr0);
+      return;
+    }
+    ids.forEach(function (id) {
+      var m = sessions[id];
+      var tr = el('tr');
+      tr.appendChild(el('td', null, id));
+      tr.appendChild(el('td', null, m.sampleCount));
+      tr.appendChild(el('td', null, m.avgBitrateKbps));
+      tr.appendChild(el('td', null, m.lossRate));
+      tr.appendChild(el('td', null, m.stallCount));
+      tr.appendChild(el('td', null, m.stallRatio));
+      tr.appendChild(el('td', null, m.avgJitterMs));
+      tr.appendChild(el('td', null, m.firstFrameMs == null ? '-' : m.firstFrameMs));
+      tr.appendChild(el('td', null, m.mos));
+      var q = el('td');
+      q.appendChild(el('span', 'dot ' + m.quality));
+      q.appendChild(document.createTextNode(m.quality));
+      tr.appendChild(q);
+      tbody.appendChild(tr);
+    });
+  }
+  function load() {
+    fetch('/metrics', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        renderSummary(data.aggregate);
+        renderSessions(data.sessions);
+        document.getElementById('status').textContent = '更新于 ' + new Date().toLocaleTimeString();
+      })
+      .catch(function (e) {
+        document.getElementById('status').textContent = '加载失败：' + e.message;
+      });
+  }
+  document.getElementById('refresh').addEventListener('click', load);
+  load();
+  setInterval(load, 2000);
+</script>
+</body>
+</html>
