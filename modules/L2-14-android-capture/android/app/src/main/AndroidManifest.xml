@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 相机采集需要摄像头权限 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- 可选：AudioRecord 采集 PCM 用于音频硬编 AAC -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- 声明硬件特性：相机为必需（无则无法安装到该设备） -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="true" />
+
+    <application
+        android:allowBackup="true"
+        android:label="AV Capture"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
