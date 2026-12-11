@@ -85,8 +85,7 @@ modules/L3-11-player-core/
 
 ## 构建与运行
 
-本模块已注册为 `add_executable(player_core)` + `add_test(L3-11.player_core_practice)`。
-在未重新生成顶层构建（顶层 `CMakeLists.txt` 未注册本模块）的情况下，可独立编译自测：
+本模块已注册为 `add_executable(player_core)` + `add_test(L3-11.player_core_practice)`，并在顶层 `CMakeLists.txt` 通过 `add_subdirectory(modules/L3-11-player-core)` 注册；既可通过 `tools/build.ps1` 全量构建，也可按下述方式独立编译自测：
 
 ```powershell
 # 独立编译内核
